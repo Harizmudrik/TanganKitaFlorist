@@ -23,7 +23,8 @@ class FloristController extends Controller
     /**
      * Display the florist dashboard.
      */
-    public function dashboard(Request $request) {
+    public function dashboard(Request $request)
+    {
         $stats = [
             'all' => Order::count(),
             'pending' => Order::where('status', 'pending')->count(),
@@ -92,21 +93,21 @@ class FloristController extends Controller
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
         $search = $request->get('search');
-        
+
         $query = Order::where('type', 'custom')->with(['user', 'orderItems.product']);
-        
+
         // Apply search filter
         if ($search) {
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', function($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         // Apply date filters logic helper (Targeting created_at for daily tracking)
-        $applyDateFilters = function($q) use ($period, $startDate, $endDate) {
+        $applyDateFilters = function ($q) use ($period, $startDate, $endDate) {
             if ($period === 'today') {
                 $q->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()]);
             } elseif ($period === 'this_week') {
@@ -131,11 +132,11 @@ class FloristController extends Controller
                 $countQuery->where('status', $s);
             }
             if ($search) {
-                $countQuery->where(function($q) use ($search) {
+                $countQuery->where(function ($q) use ($search) {
                     $q->where('order_number', 'like', "%{$search}%")
-                      ->orWhereHas('user', function($uq) use ($search) {
-                          $uq->where('name', 'like', "%{$search}%");
-                      });
+                        ->orWhereHas('user', function ($uq) use ($search) {
+                            $uq->where('name', 'like', "%{$search}%");
+                        });
                 });
             }
             $applyDateFilters($countQuery);
@@ -144,14 +145,16 @@ class FloristController extends Controller
 
         if ($status !== 'all') {
             $query->where('status', $status);
+        } else {
+            $query->where('status', '!=', 'completed');
         }
 
         $orders = $query->latest()->paginate(10);
-        
+
         // Add stock status and detailed stock to each order
         $orders->getCollection()->transform(function ($order) {
             $order->stock_status = $this->stockService->getOrderStockStatus($order);
-            
+
             // Get detailed stock for materials
             $order->detailed_stock = [];
             if ($order->orderItems->first() && $order->orderItems->first()->custom_details) {
@@ -177,7 +180,7 @@ class FloristController extends Controller
                     'is_today' => $item->pickup_date->isToday()
                 ];
             });
-        
+
         return view('florist.orders.custom', compact('orders', 'status', 'period', 'startDate', 'endDate', 'search', 'dailyWorkload', 'statusCounts'));
     }
 
@@ -191,21 +194,21 @@ class FloristController extends Controller
         $startDate = $request->get('start_date');
         $endDate = $request->get('end_date');
         $search = $request->get('search');
-        
+
         $query = Order::where('type', 'ready_made')->with(['user', 'orderItems.product']);
-        
+
         // Apply search filter
         if ($search) {
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('order_number', 'like', "%{$search}%")
-                  ->orWhereHas('user', function($uq) use ($search) {
-                      $uq->where('name', 'like', "%{$search}%");
-                  });
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%");
+                    });
             });
         }
 
         // Apply date filters logic helper (Targeting created_at for daily tracking)
-        $applyDateFilters = function($q) use ($period, $startDate, $endDate) {
+        $applyDateFilters = function ($q) use ($period, $startDate, $endDate) {
             if ($period === 'today') {
                 $q->whereBetween('created_at', [now()->startOfDay(), now()->endOfDay()]);
             } elseif ($period === 'this_week') {
@@ -230,11 +233,11 @@ class FloristController extends Controller
                 $countQuery->where('status', $s);
             }
             if ($search) {
-                $countQuery->where(function($q) use ($search) {
+                $countQuery->where(function ($q) use ($search) {
                     $q->where('order_number', 'like', "%{$search}%")
-                      ->orWhereHas('user', function($uq) use ($search) {
-                          $uq->where('name', 'like', "%{$search}%");
-                      });
+                        ->orWhereHas('user', function ($uq) use ($search) {
+                            $uq->where('name', 'like', "%{$search}%");
+                        });
                 });
             }
             $applyDateFilters($countQuery);
@@ -243,6 +246,8 @@ class FloristController extends Controller
 
         if ($status !== 'all') {
             $query->where('status', $status);
+        } else {
+            $query->where('status', '!=', 'completed');
         }
 
         $orders = $query->latest()->paginate(10);
@@ -252,7 +257,7 @@ class FloristController extends Controller
             $order->stock_status = $this->stockService->getOrderStockStatus($order);
             return $order;
         });
-        
+
         return view('florist.orders.ready_made', compact('orders', 'status', 'period', 'startDate', 'endDate', 'search', 'statusCounts'));
     }
 
@@ -262,22 +267,126 @@ class FloristController extends Controller
     public function showOrder(Order $order)
     {
         $order->load(['user', 'orderItems.product']);
-        
+
         $stockStatus = $this->stockService->getOrderStockStatus($order);
-        
+
         $stockSummary = $this->stockService->getRelatedStockSummary($order);
-        
+
         $detailedStock = [];
         if ($order->type === 'custom' && $order->orderItems->first() && $order->orderItems->first()->custom_details) {
             $detailedStock = $this->stockService->getDetailedCustomStock($order->orderItems->first()->custom_details);
         }
-        
+
         return view('florist.orders.show', compact('order', 'stockStatus', 'detailedStock', 'stockSummary'));
     }
 
     /**
      * Update order status.
      */
+    /**
+     * Display archived (completed) orders.
+     */
+    public function archive(Request $request)
+    {
+        $type = $request->get('type', 'all');
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+        $search = $request->get('search');
+
+        $query = Order::where('status', 'completed')->with(['user', 'orderItems.product']);
+
+        if ($type !== 'all') {
+            $query->where('type', $type);
+        }
+
+        // Apply search filter
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_number', 'like', "%{$search}%")
+                    ->orWhereHas('user', function ($uq) use ($search) {
+                        $uq->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Date Filters
+        if ($startDate && $endDate) {
+            $query->whereBetween('completed_at', [
+                $startDate . ' 00:00:00',
+                $endDate . ' 23:59:59'
+            ]);
+        }
+
+        $orders = $query->latest('completed_at')->paginate(15);
+
+        return view('florist.orders.archive', compact('orders', 'type', 'startDate', 'endDate', 'search'));
+    }
+
+    /**
+     * Export archived orders to CSV.
+     */
+    public function exportArchive(Request $request)
+    {
+        $startDate = $request->get('start_date');
+        $endDate = $request->get('end_date');
+        $type = $request->get('type', 'all');
+
+        $query = Order::where('status', 'completed')->with(['user', 'orderItems.product']);
+
+        if ($type !== 'all') {
+            $query->where('type', $type);
+        }
+
+        if ($startDate && $endDate) {
+            $query->whereBetween('completed_at', [
+                $startDate . ' 00:00:00',
+                $endDate . ' 23:59:59'
+            ]);
+        }
+
+        $orders = $query->latest('completed_at')->get();
+
+        $filename = "laporan-arsip-pesanan-" . date('Y-m-d') . ".csv";
+
+        $handle = fopen('php://output', 'w');
+        ob_start();
+
+        // Add BOM for Excel compatibility
+        fputs($handle, "\xEF\xBB\xBF");
+
+        // Header
+        fputcsv($handle, [
+            'Order ID',
+            'Tanggal Selesai',
+            'Customer',
+            'Tipe',
+            'Total Harga',
+            'Detail Produk'
+        ]);
+
+        foreach ($orders as $order) {
+            $items = $order->orderItems->map(function ($item) {
+                return $item->product ? $item->product->name : 'Custom Order';
+            })->implode(', ');
+
+            fputcsv($handle, [
+                $order->order_number,
+                $order->completed_at ? $order->completed_at->format('d/m/Y H:i') : '-',
+                $order->user ? $order->user->name : 'Guest',
+                $order->type === 'custom' ? 'Custom' : 'Ready Made',
+                $order->total_price,
+                $items
+            ]);
+        }
+
+        fclose($handle);
+        $content = ob_get_clean();
+
+        return response($content)
+            ->header('Content-Type', 'text/csv; charset=UTF-8')
+            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+    }
+
     public function updateStatus(Request $request, Order $order)
     {
         $request->validate([
@@ -295,7 +404,7 @@ class FloristController extends Controller
 
         // Set timestamps based on status progression
         // All previous steps should be marked as completed with current time if not already set
-        
+
         // Processing timestamp
         if ($newStatusIndex >= 1) {
             // Status is at or past processing

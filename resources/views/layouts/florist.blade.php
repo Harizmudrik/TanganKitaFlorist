@@ -68,6 +68,15 @@
                         Pesanan Ready-Made
                     </a>
 
+                    <a href="{{ route('florist.orders.archive') }}"
+                        class="flex items-center gap-4 px-4 py-3 rounded-2xl text-sm font-bold transition-all {{ request()->routeIs('florist.orders.archive') ? 'bg-moss-50 text-moss-800' : 'text-gray-400 hover:text-moss-600 hover:bg-moss-50' }}">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                        </svg>
+                        Riwayat Pesanan
+                    </a>
+
 
                 </nav>
             </div>
@@ -136,9 +145,11 @@
                             <div class="text-right hidden md:block">
                                 <p
                                     class="text-sm font-bold text-gray-900 leading-none group-hover:text-moss-600 transition-all">
-                                    {{ Auth::user()->name }}</p>
+                                    {{ Auth::user()->name }}
+                                </p>
                                 <p class="text-[10px] text-gray-400 font-bold tracking-widest mt-1">
-                                    {{ Auth::user()->email }}</p>
+                                    {{ Auth::user()->email }}
+                                </p>
                             </div>
                             <svg class="w-4 h-4 text-gray-400 group-hover:text-gray-600 transition-all" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
@@ -194,8 +205,7 @@
                                     d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                             </svg>
                             <p class="text-sm font-bold">{{ session('success') }}</p>
-                            <button @click="show = false"
-                                class="absolute top-2 right-3 text-moss-500 hover:text-moss-700">
+                            <button @click="show = false" class="absolute top-2 right-3 text-moss-500 hover:text-moss-700">
                                 <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M6 18L18 6M6 6l12 12"></path>
