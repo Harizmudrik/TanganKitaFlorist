@@ -115,20 +115,22 @@ Route::middleware(['auth'])->group(function () {
 Route::middleware(['auth', 'role:florist'])->prefix('florist')->name('florist.')->group(function () {
     Route::get('/dashboard', [FloristController::class, 'dashboard'])->name('dashboard');
 
+    // Order Archive
+    Route::get('/orders/archive', [FloristController::class, 'archive'])->name('orders.archive');
+    Route::get('/orders/archive/export', [FloristController::class, 'exportArchive'])->name('orders.archive.export');
+
     // Orders
     Route::get('/orders/custom', [FloristController::class, 'customOrders'])->name('orders.custom');
     Route::get('/orders/ready-made', [FloristController::class, 'readyMadeOrders'])->name('orders.ready_made');
     Route::get('/orders/{order}', [FloristController::class, 'showOrder'])->name('orders.show');
     Route::post('/orders/{order}/status', [FloristController::class, 'updateStatus'])->name('orders.update-status');
 
-    // Order Archive
-    Route::get('/orders/archive', [FloristController::class, 'archive'])->name('orders.archive');
-    Route::get('/orders/archive/export', [FloristController::class, 'exportArchive'])->name('orders.archive.export');
-
     // Notifications
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
+    Route::delete('/notifications/delete-all', [NotificationController::class, 'destroyAll'])->name('notifications.destroy-all');
+    Route::delete('/notifications/{notification}', [NotificationController::class, 'destroy'])->name('notifications.destroy');
 
     // Profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

@@ -15,7 +15,7 @@ class NotificationController extends Controller
     {
         $notifications = Auth::user()->notifications()->recent()->paginate(20);
         $unreadCount = Auth::user()->notifications()->unread()->count();
-        
+
         return view('notifications.index', compact('notifications', 'unreadCount'));
     }
 
@@ -54,5 +54,28 @@ class NotificationController extends Controller
         Auth::user()->notifications()->unread()->update(['read_at' => now()]);
 
         return back()->with('success', 'Semua notifikasi ditandai sebagai dibaca.');
+    }
+    /**
+     * Delete a single notification.
+     */
+    public function destroy(Notification $notification)
+    {
+        if ($notification->user_id !== Auth::id()) {
+            abort(403);
+        }
+
+        $notification->delete();
+
+        return back()->with('success', 'Notifikasi berhasil dihapus.');
+    }
+
+    /**
+     * Delete all notifications for the current user.
+     */
+    public function destroyAll()
+    {
+        Auth::user()->notifications()->delete();
+
+        return back()->with('success', 'Semua notifikasi berhasil dihapus.');
     }
 }

@@ -11,13 +11,24 @@
                 <p class="text-gray-400 text-sm font-bold mt-1">Pantau semua notifikasi dan aktivitas pesanan</p>
             </div>
 
-            <form action="{{ route('florist.notifications.mark-all-read') }}" method="POST">
-                @csrf
-                <button type="submit"
-                    class="px-8 py-4 bg-white text-gray-900 text-[11px] font-bold rounded-2xl border border-gray-100 hover:shadow-xl transition-all">
-                    Tandai Semua Sudah Dibaca
-                </button>
-            </form>
+            <div class="flex items-center gap-3">
+                <form action="{{ route('florist.notifications.mark-all-read') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="px-5 py-3 bg-white text-gray-900 text-[11px] font-bold rounded-xl border border-gray-100 hover:bg-gray-50 hover:shadow-md transition-all">
+                        Tandai Semua Dibaca
+                    </button>
+                </form>
+
+                <form action="{{ route('florist.notifications.destroy-all') }}" method="POST" onsubmit="return confirm('Apakah Anda yakin ingin menghapus SEMUA notifikasi? Tindakan ini tidak dapat dibatalkan.');">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit"
+                        class="px-5 py-3 bg-red-50 text-red-600 text-[11px] font-bold rounded-xl border border-red-100 hover:bg-red-100 hover:shadow-md transition-all">
+                        Hapus Semua
+                    </button>
+                </form>
+            </div>
         </div>
 
         <div class="bg-white rounded-[40px] border border-gray-100 shadow-sm overflow-hidden">
@@ -103,8 +114,8 @@
                             @if (!$notif->read_at)
                                 <form action="{{ route('florist.notifications.read', $notif) }}" method="POST">
                                     @csrf
-                                    <button type="submit"
-                                        class="p-3.5 bg-white border border-gray-100 text-gray-400 hover:text-gray-900 rounded-2xl shadow-sm transition-all">
+                                    <button type="submit" title="Tandai Sudah Dibaca"
+                                        class="p-3.5 bg-white border border-gray-100 text-gray-400 hover:text-green-600 rounded-2xl shadow-sm transition-all">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                                 d="M5 13l4 4L19 7" />
@@ -112,6 +123,17 @@
                                     </button>
                                 </form>
                             @endif
+
+                            <form action="{{ route('florist.notifications.destroy', $notif) }}" method="POST" onsubmit="return confirm('Hapus notifikasi ini?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" title="Hapus Notifikasi"
+                                    class="p-3.5 bg-white border border-gray-100 text-gray-400 hover:text-red-600 rounded-2xl shadow-sm transition-all">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                    </svg>
+                                </button>
+                            </form>
                         </div>
                     </div>
                 @empty
