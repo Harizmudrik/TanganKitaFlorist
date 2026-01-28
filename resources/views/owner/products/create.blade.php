@@ -66,23 +66,24 @@
 
                 <!-- Foto Buket -->
                 <div class="mb-6">
-                    <label class="block text-sm font-medium text-gray-700 mb-2">Foto Buket</label>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Foto/Video Buket</label>
                     <div
                         class="border-2 border-dashed border-gray-200 rounded-2xl p-8 text-center hover:border-gray-400 transition-all bg-gray-50/30">
-                        <input type="file" name="image" id="image" accept="image/*" class="hidden"
+                        <input type="file" name="image" id="image" accept="image/*,video/*" class="hidden"
                             onchange="previewImage(event)">
                         <label for="image" class="cursor-pointer block">
                             <div id="preview-container" class="hidden mb-4">
-                                <img id="preview" class="mx-auto max-h-48 rounded-xl shadow-md">
+                                <img id="preview" class="mx-auto max-h-48 rounded-xl shadow-md hidden">
+                                <video id="preview-video" class="mx-auto max-h-48 rounded-xl shadow-md hidden w-full object-cover" controls playsinline></video>
                             </div>
                             <div id="upload-icon-container">
                                 <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor"
-                                    viewBox="0 0 24 24">
+                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                                         d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                 </svg>
-                                <p class="mt-2 text-sm text-gray-600 font-medium">Klik untuk upload foto buket</p>
-                                <p class="text-xs text-xs text-gray-400 mt-1">Format: JPG, PNG (Maks. 5MB)</p>
+                                <p class="mt-2 text-sm text-gray-600 font-medium">Klik untuk upload foto/video buket</p>
+                                <p class="text-xs text-xs text-gray-400 mt-1">Format: JPG, PNG, MP4 (Maks. 20MB)</p>
                             </div>
                         </label>
                     </div>
@@ -277,14 +278,30 @@
             function previewImage(event) {
                 const file = event.target.files[0];
                 const uploadIcon = document.getElementById('upload-icon-container');
+                const previewContainer = document.getElementById('preview-container');
+                const previewImg = document.getElementById('preview');
+                const previewVideo = document.getElementById('preview-video');
+
                 if (file) {
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        document.getElementById('preview').src = e.target.result;
-                        document.getElementById('preview-container').classList.remove('hidden');
-                        uploadIcon.classList.add('hidden');
+                    const fileType = file.type;
+                    const objectUrl = URL.createObjectURL(file);
+
+                    if (fileType.startsWith('video/')) {
+                        previewVideo.src = objectUrl;
+                        previewVideo.classList.remove('hidden');
+                        previewImg.classList.add('hidden');
+                    } else {
+                        previewImg.src = objectUrl;
+                        previewImg.classList.remove('hidden');
+                        previewVideo.classList.add('hidden');
                     }
-                    reader.readAsDataURL(file);
+                    
+                    previewContainer.classList.remove('hidden');
+                    uploadIcon.classList.add('hidden');
+                    
+                    // Cleanup memory when image/video loads
+                    previewImg.onload = function() { URL.revokeObjectURL(objectUrl); }
+                    previewVideo.onloadeddata = function() { URL.revokeObjectURL(objectUrl); }
                 }
             }
 

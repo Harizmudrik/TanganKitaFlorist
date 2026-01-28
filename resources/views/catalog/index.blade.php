@@ -128,20 +128,48 @@
                     @foreach ($products as $product)
                         <div
                             class="bg-white rounded-3xl overflow-hidden shadow-xl shadow-moss-900/5 hover:shadow-moss-900/10 transition-all duration-300 flex flex-col h-full border border-moss-100 group">
-                            <!-- Image Container -->
+                            <!-- Image/Video Container -->
                             <div class="relative overflow-hidden aspect-[4/3]">
-                                <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}"
-                                    class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
+                                @php
+                                    $imagePath = $product->image_path;
+                                    $extension = strtolower(pathinfo($product->image_path, PATHINFO_EXTENSION));
+                                    $isVideo = in_array($extension, ['mp4', 'mov', 'ogg', 'webm']);
+
+                                    $isYoutube = \Illuminate\Support\Str::contains($imagePath, ['youtube.com', 'youtu.be']);
+                                    $videoId = null;
+
+                                    if ($isYoutube) {
+                                        // Attempt to extract video ID
+                                        if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $imagePath, $match)) {
+                                            $videoId = $match[1];
+                                        }
+                                    }
+                                @endphp
+
+                                @if($isVideo)
+                                    <video src="{{ asset($product->image_path) }}" autoplay loop muted playsinline
+                                        class="w-full h-full object-cover object-center bg-black"></video>
+                                @elseif($isYoutube && $videoId)
+                                    <iframe
+                                        src="https://www.youtube.com/embed/{{ $videoId }}?autoplay=1&mute=1&controls=0&loop=1&playlist={{ $videoId }}&rel=0"
+                                        class="w-full h-full object-cover pointer-events-none" frameborder="0"
+                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                        allowfullscreen>
+                                    </iframe>
+                                @else
+                                    <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}"
+                                        class="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-500">
+                                @endif
 
                                 <!-- Floating Badges -->
-                                <div class="absolute top-4 left-4 flex flex-col gap-2">
+                                <div class="absolute top-4 left-4 flex flex-col gap-2 pointer-events-none">
                                     <span
                                         class="bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-black text-moss-900 uppercase tracking-wider shadow-sm">
                                         {{ $product->theme }}
                                     </span>
                                 </div>
 
-                                <div class="absolute top-4 right-4">
+                                <div class="absolute top-4 right-4 pointer-events-none">
                                     <div
                                         class="flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold shadow-sm {{ $product->calculated_stock > 0 ? 'bg-moss-500 text-white' : 'bg-baby-pink-500 text-white' }}">
                                         <div class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></div>
@@ -158,32 +186,29 @@
                                         </h3>
                                     </div>
                                     <p class="text-2xl font-black text-moss-900 mb-6">Rp
-                                        {{ number_format($product->price, 0, ',', '.') }}</p>
+                                        {{ number_format($product->price, 0, ',', '.') }}
+                                    </p>
 
                                     <!-- Details Grid -->
                                     <div class="grid grid-cols-2 gap-y-4 gap-x-6 py-6 border-t border-moss-50">
                                         <div class="space-y-1">
-                                            <p
-                                                class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
+                                            <p class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
                                                 Bunga</p>
                                             <p class="text-sm font-bold text-moss-900">{{ $product->flower_type ?? '-' }}
                                             </p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p
-                                                class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
+                                            <p class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
                                                 Ukuran</p>
                                             <p class="text-sm font-bold text-moss-900">{{ $product->size ?? '-' }}</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p
-                                                class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
+                                            <p class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
                                                 Warna</p>
                                             <p class="text-sm font-bold text-moss-900">{{ $product->color ?? '-' }}</p>
                                         </div>
                                         <div class="space-y-1">
-                                            <p
-                                                class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
+                                            <p class="text-[10px] font-bold text-moss-400 uppercase tracking-widest leading-none">
                                                 Kertas</p>
                                             <p class="text-sm font-bold text-moss-900">{{ $product->paper_type ?? '-' }}
                                             </p>
@@ -196,29 +221,26 @@
                                     @if ($product->isAvailable())
                                         <div
                                             class="flex items-center justify-between bg-moss-50 p-4 rounded-2xl border border-moss-100">
-                                            <span
-                                                class="text-[10px] text-moss-400 font-bold uppercase tracking-widest">Jumlah</span>
+                                            <span class="text-[10px] text-moss-400 font-bold uppercase tracking-widest">Jumlah</span>
                                             <div class="flex items-center gap-4">
                                                 <button type="button"
                                                     onclick="adjustQty('qty-{{ $product->id }}', -1, {{ $product->calculated_stock }})"
                                                     class="w-8 h-8 rounded-full border border-moss-200 flex items-center justify-center hover:bg-moss-900 hover:text-white transition-all text-moss-400">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M20 12H4" />
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M20 12H4" />
                                                     </svg>
                                                 </button>
-                                                <input type="number" id="qty-{{ $product->id }}" value="1"
-                                                    min="1" max="{{ $product->calculated_stock }}"
+                                                <input type="number" id="qty-{{ $product->id }}" value="1" min="1"
+                                                    max="{{ $product->calculated_stock }}"
                                                     oninput="validateQtyInput(this, {{ $product->calculated_stock }}, '{{ $product->id }}', {{ $product->price }})"
                                                     class="w-12 text-center bg-transparent font-bold text-moss-900 border-none focus:ring-0 p-0">
                                                 <button type="button"
                                                     onclick="adjustQty('qty-{{ $product->id }}', 1, {{ $product->calculated_stock }})"
                                                     class="w-8 h-8 rounded-full border border-moss-200 flex items-center justify-center hover:bg-moss-900 hover:text-white transition-all text-moss-400">
-                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                                        viewBox="0 0 24 24">
-                                                        <path stroke-linecap="round" stroke-linejoin="round"
-                                                            stroke-width="2" d="M12 4v16m8-8H4" />
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                            d="M12 4v16m8-8H4" />
                                                     </svg>
                                                 </button>
                                             </div>
@@ -230,8 +252,7 @@
                                             <input type="hidden" name="product_id" value="{{ $product->id }}">
                                             <input type="hidden" name="total_price" id="price-{{ $product->id }}"
                                                 value="{{ $product->price }}" data-base-price="{{ $product->price }}">
-                                            <input type="hidden" name="quantity" id="final-qty-{{ $product->id }}"
-                                                value="1">
+                                            <input type="hidden" name="quantity" id="final-qty-{{ $product->id }}" value="1">
 
                                             <button type="submit"
                                                 class="w-full bg-moss-900 text-white rounded-2xl py-5 font-black text-sm hover:bg-moss-800 transition-all shadow-xl shadow-moss-900/10 flex items-center justify-center gap-2 group">

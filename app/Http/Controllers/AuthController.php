@@ -27,7 +27,7 @@ class AuthController extends Controller
 
             $user = Auth::user();
             $roleName = ucfirst($user->role);
-            
+
             if ($user->hasRole('florist')) {
                 return redirect()->intended(route('florist.dashboard'))
                     ->with('success', "Anda berhasil login sebagai {$roleName}!");
@@ -58,6 +58,10 @@ class AuthController extends Controller
             'email' => 'required|email|unique:users',
             'password' => 'required|min:8|confirmed',
             'phone' => 'required',
+            'province_id' => 'required',
+            'regency_id' => 'required',
+            'religion_id' => 'required',
+            'address' => 'required',
         ]);
 
         $user = User::create([
@@ -66,6 +70,10 @@ class AuthController extends Controller
             'password' => Hash::make($request->password),
             'phone' => $request->phone,
             'role' => 'customer',
+            'province_id' => $request->province_id,
+            'regency_id' => $request->regency_id,
+            'religion_id' => $request->religion_id,
+            'address' => $request->address,
         ]);
 
         Auth::login($user);
@@ -78,7 +86,7 @@ class AuthController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
+
         return redirect('/')->with('success', 'Anda berhasil logout!');
     }
 }

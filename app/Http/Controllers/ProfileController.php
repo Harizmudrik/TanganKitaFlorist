@@ -14,13 +14,13 @@ class ProfileController extends Controller
     public function edit()
     {
         $user = auth()->user();
-        
+
         if ($user->hasRole('owner')) {
             return view('profile.owner', compact('user'));
         } elseif ($user->hasRole('florist')) {
             return view('profile.florist', compact('user'));
         }
-        
+
         return view('profile.customer', compact('user'));
     }
 
@@ -38,11 +38,26 @@ class ProfileController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique('users')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:20'],
+            'address' => ['nullable', 'string'],
+            'province_id' => ['nullable', 'exists:provinces,id'],
+            'regency_id' => ['nullable', 'exists:regencies,id'],
+            'religion_id' => ['nullable', 'exists:religions,id'],
         ]);
 
         $user->name = $validated['name'];
         $user->email = $validated['email'];
-        $user->phone = $validated['phone'];
+        $user->phone = $validated['phone'] ?? $user->phone;
+
+        // Only update these fields if they are present in the request/validation
+        if (array_key_exists('address', $validated))
+            $user->address = $validated['address'];
+        if (array_key_exists('province_id', $validated))
+            $user->province_id = $validated['province_id'];
+        if (array_key_exists('regency_id', $validated))
+            $user->regency_id = $validated['regency_id'];
+        if (array_key_exists('religion_id', $validated))
+            $user->religion_id = $validated['religion_id'];
+
         $user->save();
 
         return back()->with('success', 'Profil berhasil diperbarui!');
@@ -59,10 +74,10 @@ class ProfileController extends Controller
             'current_password' => ['nullable', 'required_with:password', 'current_password'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
-        
+
         // If current password is provided (for security) or just validation passes
         // Note: 'current_password' validation rule handles checking against hash
-        
+
         $user->password = Hash::make($validated['password']);
         $user->save();
 

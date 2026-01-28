@@ -5,8 +5,12 @@
     <div class="relative bg-moss-900 h-[70vh] min-h-[600px] max-h-[700px] flex items-center overflow-hidden">
         <!-- Background Image -->
         <div class="absolute inset-0 z-0">
-            <img src="{{ asset('images/landing.jpg') }}" alt="Background" class="w-full h-full object-cover opacity-60">
-            <div class="absolute inset-0 bg-gradient-to-t from-moss-900 via-transparent to-transparent"></div>
+            <video autoplay loop muted playsinline poster="{{ asset('images/landing.jpg') }}" 
+                class="w-full h-full object-cover opacity-60">
+                <source src="{{ asset('videos/hero.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <div class="absolute inset-0 bg-gradient-to-t from-moss-900 via-moss-900/40 to-transparent"></div>
         </div>
 
         <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center pt-20">
@@ -225,8 +229,11 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                 <div class="relative rounded-3xl overflow-hidden h-96 group shadow-xl">
-                    <img src="{{ asset('images/landing.jpg') }}" alt="Promo"
+                    <video autoplay loop muted playsinline poster="{{ asset('images/landing.jpg') }}" 
                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <source src="{{ asset('videos/promo.mp4') }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
                     <div class="absolute inset-0 bg-gradient-to-t from-moss-900/80 via-moss-900/30 to-transparent"></div>
                     <div class="absolute bottom-0 left-0 p-8 text-white">
                         <span

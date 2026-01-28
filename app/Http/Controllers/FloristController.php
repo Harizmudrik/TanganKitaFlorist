@@ -323,7 +323,7 @@ class FloristController extends Controller
     }
 
     /**
-     * Export archived orders to CSV.
+     * Export archived orders to PDF.
      */
     public function exportArchive(Request $request)
     {
@@ -346,45 +346,11 @@ class FloristController extends Controller
 
         $orders = $query->latest('completed_at')->get();
 
-        $filename = "laporan-arsip-pesanan-" . date('Y-m-d') . ".csv";
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('florist.orders.pdf_archive', compact('orders'));
 
-        $handle = fopen('php://output', 'w');
-        ob_start();
+        $filename = "laporan-arsip-pesanan-" . date('Y-m-d') . ".pdf";
 
-        // Add BOM for Excel compatibility
-        fputs($handle, "\xEF\xBB\xBF");
-
-        // Header
-        fputcsv($handle, [
-            'Order ID',
-            'Tanggal Selesai',
-            'Customer',
-            'Tipe',
-            'Total Harga',
-            'Detail Produk'
-        ]);
-
-        foreach ($orders as $order) {
-            $items = $order->orderItems->map(function ($item) {
-                return $item->product ? $item->product->name : 'Custom Order';
-            })->implode(', ');
-
-            fputcsv($handle, [
-                $order->order_number,
-                $order->completed_at ? $order->completed_at->format('d/m/Y H:i') : '-',
-                $order->user ? $order->user->name : 'Guest',
-                $order->type === 'custom' ? 'Custom' : 'Ready Made',
-                $order->total_price,
-                $items
-            ]);
-        }
-
-        fclose($handle);
-        $content = ob_get_clean();
-
-        return response($content)
-            ->header('Content-Type', 'text/csv; charset=UTF-8')
-            ->header('Content-Disposition', "attachment; filename=\"{$filename}\"");
+        return $pdf->download($filename);
     }
 
     public function updateStatus(Request $request, Order $order)

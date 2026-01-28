@@ -26,6 +26,10 @@ class User extends Authenticatable
         'google_id',
         'avatar',
         'email_verified_at',
+        'province_id',
+        'regency_id',
+        'religion_id',
+        'address',
     ];
 
     /**
@@ -81,5 +85,20 @@ class User extends Authenticatable
     public function orders()
     {
         return $this->hasMany(Order::class);
+    }
+
+    public function province()
+    {
+        return $this->belongsTo(Province::class);
+    }
+
+    public function regency()
+    {
+        return $this->belongsTo(Regency::class);
+    }
+
+    public function religion()
+    {
+        return $this->belongsTo(Religion::class);
     }
 }

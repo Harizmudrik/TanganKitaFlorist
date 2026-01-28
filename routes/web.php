@@ -109,6 +109,9 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/notifications', [NotificationController::class, 'userIndex'])->name('notifications.index');
     Route::post('/notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
     Route::post('/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
+
+    // PDF Export
+    Route::get('/profile/download-pdf', [\App\Http\Controllers\PdfController::class, 'exportRegistrationProof'])->name('profile.pdf');
 });
 
 // Florist Routes
@@ -169,4 +172,13 @@ Route::middleware(['auth', 'role:owner'])->prefix('owner')->name('owner.')->grou
     Route::post('/custom-elements', [App\Http\Controllers\OwnerCustomElementController::class, 'store'])->name('custom-elements.store');
     Route::put('/custom-elements/{element}', [App\Http\Controllers\OwnerCustomElementController::class, 'update'])->name('custom-elements.update');
     Route::delete('/custom-elements/{element}', [App\Http\Controllers\OwnerCustomElementController::class, 'destroy'])->name('custom-elements.destroy');
+});
+
+// AJAX Route for Regencies (Moved from API for stability)
+Route::get('/ajax/regencies/{province_id}', function ($province_id) {
+    return Illuminate\Support\Facades\DB::table('regencies')
+        ->where('province_id', $province_id)
+        ->select('id', 'name')
+        ->orderBy('name')
+        ->get();
 });

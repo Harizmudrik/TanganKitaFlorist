@@ -13,7 +13,8 @@
                 </div>
                 <h1 class="text-4xl lg:text-6xl font-bold text-moss-900 leading-tight">
                     Bergabung dengan<br>
-                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-baby-pink-500 to-baby-pink-400">Keluarga
+                    <span
+                        class="text-transparent bg-clip-text bg-gradient-to-r from-baby-pink-500 to-baby-pink-400">Keluarga
                         Besar</span><br>
                     TanganKita Florist
                 </h1>
@@ -65,8 +66,8 @@
                                             d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                 </div>
-                                <input id="name" type="text" name="name" value="{{ old('name') }}" required
-                                    autofocus placeholder="Tulis nama Anda"
+                                <input id="name" type="text" name="name" value="{{ old('name') }}" required autofocus
+                                    placeholder="Tulis nama Anda"
                                     class="pl-11 block w-full py-3 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 placeholder:text-gray-400 font-medium">
                             </div>
                             @error('name')
@@ -109,7 +110,7 @@
                                     </svg>
                                 </div>
                                 <input id="phone" type="text" name="phone" value="{{ old('phone') }}" required
-                                    placeholder="08xxxxxxxxxx"
+                                    placeholder="08xxxxxxxxxx" maxlength="20"
                                     class="pl-11 block w-full py-3 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 placeholder:text-gray-400 font-medium">
                             </div>
                             @error('phone')
@@ -157,9 +158,56 @@
                             </div>
                         </div>
 
+
+                        <!-- Address -->
+                        <div>
+                            <label for="address"
+                                class="block text-xs font-bold text-moss-700 uppercase tracking-widest mb-1.5">Alamat
+                                Lengkap</label>
+                            <textarea id="address" name="address" required placeholder="Jl. Raya No. 123..." rows="2"
+                                class="w-full py-3 px-4 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 placeholder:text-gray-400 font-medium">{{ old('address') }}</textarea>
+                        </div>
+
+                        <!-- Province -->
+                        <div>
+                            <label for="province_id"
+                                class="block text-xs font-bold text-moss-700 uppercase tracking-widest mb-1.5">Provinsi</label>
+                            <select id="province_id" name="province_id" required
+                                class="w-full py-3 px-4 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 font-medium">
+                                <option value="">Pilih Provinsi</option>
+                                @foreach(\App\Models\Province::all() as $province)
+                                    <option value="{{ $province->id }}">{{ $province->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <!-- Regency -->
+                        <div>
+                            <label for="regency_id"
+                                class="block text-xs font-bold text-moss-700 uppercase tracking-widest mb-1.5">Kota/Kabupaten</label>
+                            <select id="regency_id" name="regency_id" required disabled
+                                class="w-full py-3 px-4 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 font-medium disabled:bg-gray-100 disabled:cursor-not-allowed">
+                                <option value="">Pilih Kota/Kabupaten</option>
+                            </select>
+                        </div>
+
+                        <!-- Religion -->
+                        <div>
+                            <label for="religion_id"
+                                class="block text-xs font-bold text-moss-700 uppercase tracking-widest mb-1.5">Agama</label>
+                            <select id="religion_id" name="religion_id" required
+                                class="w-full py-3 px-4 bg-gray-50/50 border border-gray-100 rounded-xl focus:ring-4 focus:ring-baby-pink-100 focus:border-baby-pink-500 text-sm transition-all outline-none text-moss-800 font-medium">
+                                <option value="">Pilih Agama</option>
+                                @foreach(\App\Models\Religion::all() as $religion)
+                                    <option value="{{ $religion->id }}">{{ $religion->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
                         <div class="flex items-center pt-2">
                             <input id="agree" type="checkbox" required
                                 class="h-4 w-4 text-baby-pink-500 focus:ring-baby-pink-500 border-gray-300 rounded cursor-pointer">
+
                             <label for="agree" class="ml-2 block text-xs text-gray-500">
                                 Saya setuju dengan <a href="#" class="text-moss-700 underline">Syarat &
                                     Ketentuan</a>
@@ -225,4 +273,46 @@
             </div>
         </div>
     </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Email Validation
+            $('#email').on('change', function () {
+                const email = $(this).val();
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alert('Isian email harus dengan format email (contoh@domain.com)');
+                }
+            });
+
+            // Phone Validation
+            $('#phone').on('input', function () {
+                const phone = $(this).val();
+                if (/[^0-9]/.test(phone)) {
+                    alert('Isian nomor HP harus berupa angka');
+                    $(this).val(phone.replace(/[^0-9]/g, ''));
+                }
+            });
+
+            // Fetch Regencies
+            $('#province_id').change(function () {
+                var provinceId = $(this).val();
+                if (provinceId) {
+                    $.ajax({
+                        url: '/ajax/regencies/' + provinceId,
+                        type: 'GET',
+                        success: function (data) {
+                            $('#regency_id').empty().append('<option value="">Pilih Kota/Kabupaten</option>');
+                            $.each(data, function (key, value) {
+                                $('#regency_id').append('<option value="' + value.id + '">' + value.name + '</option>');
+                            });
+                            $('#regency_id').prop('disabled', false);
+                        }
+                    });
+                } else {
+                    $('#regency_id').empty().append('<option value="">Pilih Kota/Kabupaten</option>').prop('disabled', true);
+                }
+            });
+        });
+    </script>
 @endsection

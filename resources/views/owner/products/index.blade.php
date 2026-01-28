@@ -94,10 +94,23 @@
                     @forelse($products as $product)
                         <tr class="hover:bg-gray-50">
                             <td class="px-6 py-4 whitespace-nowrap">
-                                <div class="h-12 w-12 bg-gray-200 rounded-lg overflow-hidden">
+                                <div class="relative h-12 w-12 bg-gray-200 rounded-lg overflow-hidden">
                                     @if ($product->image_path)
-                                        <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}"
-                                            class="h-full w-full object-cover">
+                                        @php
+                                            $extension = pathinfo($product->image_path, PATHINFO_EXTENSION);
+                                            $isVideo = in_array(strtolower($extension), ['mp4', 'mov', 'ogg', 'webm']);
+                                        @endphp
+                                        @if($isVideo)
+                                            <video src="{{ asset($product->image_path) }}" class="h-full w-full object-cover"></video>
+                                            <div class="absolute inset-0 flex items-center justify-center bg-black/20">
+                                                <svg class="w-6 h-6 text-white opacity-80" fill="currentColor" viewBox="0 0 20 20">
+                                                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
+                                                </svg>
+                                            </div>
+                                        @else
+                                            <img src="{{ asset($product->image_path) }}" alt="{{ $product->name }}"
+                                                class="h-full w-full object-cover">
+                                        @endif
                                     @else
                                         <div class="h-full w-full flex items-center justify-center text-gray-400 text-xs">No
                                             Img</div>

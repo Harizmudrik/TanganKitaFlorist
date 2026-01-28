@@ -60,7 +60,7 @@
                                     Telepon</label>
                                 <input type="text" name="phone" id="phone" value="{{ old('phone', $user->phone) }}"
                                     class="w-full border-gray-300 rounded-lg shadow-sm focus:border-black focus:ring-black {{ empty($user->phone) ? 'border-yellow-400 bg-yellow-50' : '' }}"
-                                    placeholder="08xxxxxxxxxx">
+                                    placeholder="08xxxxxxxxxx" maxlength="20">
                                 @if (empty($user->phone))
                                     <p class="mt-1 text-xs text-yellow-600 font-bold flex items-center">
                                         <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -74,6 +74,59 @@
                                 @error('phone')
                                     <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
                                 @enderror
+                            </div>
+
+                            <!-- Address -->
+                            <div>
+                                <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Alamat
+                                    Lengkap</label>
+                                <textarea name="address" id="address" rows="3"
+                                    class="w-full border-gray-300 rounded-lg shadow-sm focus:border-black focus:ring-black">{{ old('address', $user->address) }}</textarea>
+                                @error('address')
+                                    <p class="mt-1 text-xs text-red-500">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Province -->
+                                <div>
+                                    <label for="province_id"
+                                        class="block text-sm font-medium text-gray-700 mb-1">Provinsi</label>
+                                    <select id="province_id" name="province_id"
+                                        class="w-full border-gray-300 rounded-lg shadow-sm focus:border-black focus:ring-black">
+                                        <option value="">Pilih Provinsi</option>
+                                        @foreach(\App\Models\Province::all() as $province)
+                                            <option value="{{ $province->id }}" {{ $user->province_id == $province->id ? 'selected' : '' }}>{{ $province->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <!-- Regency -->
+                                <div>
+                                    <label for="regency_id"
+                                        class="block text-sm font-medium text-gray-700 mb-1">Kota/Kabupaten</label>
+                                    <select id="regency_id" name="regency_id" {{ !$user->province_id ? 'disabled' : '' }}
+                                        class="w-full border-gray-300 rounded-lg shadow-sm focus:border-black focus:ring-black disabled:bg-gray-100 disabled:cursor-not-allowed">
+                                        <option value="">Pilih Kota/Kabupaten</option>
+                                        @if($user->province_id)
+                                            @foreach(\App\Models\Regency::where('province_id', $user->province_id)->get() as $regency)
+                                                <option value="{{ $regency->id }}" {{ $user->regency_id == $regency->id ? 'selected' : '' }}>{{ $regency->name }}</option>
+                                            @endforeach
+                                        @endif
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Religion -->
+                            <div>
+                                <label for="religion_id" class="block text-sm font-medium text-gray-700 mb-1">Agama</label>
+                                <select id="religion_id" name="religion_id"
+                                    class="w-full border-gray-300 rounded-lg shadow-sm focus:border-black focus:ring-black">
+                                    <option value="">Pilih Agama</option>
+                                    @foreach(\App\Models\Religion::all() as $religion)
+                                        <option value="{{ $religion->id }}" {{ $user->religion_id == $religion->id ? 'selected' : '' }}>{{ $religion->name }}</option>
+                                    @endforeach
+                                </select>
                             </div>
                         </div>
 
@@ -138,4 +191,48 @@
             </div>
         </div>
     </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Validation for Phone Input
+            $('input[name="phone"]').on('input', function () {
+                var phone = $(this).val();
+                if (/[^0-9]/.test(phone)) {
+                    alert('Isian nomor HP harus berupa angka');
+                    $(this).val(phone.replace(/[^0-9]/g, ''));
+                }
+            });
+
+            // Fetch Regencies via AJAX
+            $('#province_id').change(function () {
+                var provinceId = $(this).val();
+                if (provinceId) {
+                    $('#regency_id').prop('disabled', true).html('<option>Sedang memuat...</option>');
+
+                    $.ajax({
+                        url: '/ajax/regencies/' + provinceId,
+                        type: 'GET',
+                        dataType: 'json',
+                        success: function (data) {
+                            $('#regency_id').empty().append('<option value="">Pilih Kota/Kabupaten</option>');
+                            $.each(data, function (key, value) {
+                                $('#regency_id').append('<option value="' + value.id + '">' + value.name + '</option>');
+                            });
+                            $('#regency_id').prop('disabled', false);
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error fetching regencies:', error);
+                            alert('Gagal mengambil data Kota/Kabupaten. Silakan periksa koneksi internet Anda atau refresh halaman.');
+                            $('#regency_id').prop('disabled', true).html('<option value="">Gagal memuat</option>');
+                        }
+                    });
+                } else {
+                    $('#regency_id').empty().append('<option value="">Pilih Kota/Kabupaten</option>').prop('disabled', true);
+                }
+            });
+        });
+    </script>
 @endsection

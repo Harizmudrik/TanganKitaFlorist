@@ -7,7 +7,8 @@
                 <h1 class="text-3xl font-bold text-gray-900">Profil Florist</h1>
                 <p class="text-gray-500 mt-1">Kelola informasi akun Anda di sini.</p>
             </div>
-            <a href="{{ route('florist.dashboard') }}" class="text-pink-600 hover:text-pink-700 font-bold text-sm"> Kembali ke
+            <a href="{{ route('florist.dashboard') }}" class="text-pink-600 hover:text-pink-700 font-bold text-sm"> Kembali
+                ke
                 Dashboard</a>
         </div>
 
@@ -42,8 +43,7 @@
                     <!-- Email -->
                     <div class="space-y-2">
                         <label for="email" class="block text-sm font-bold text-gray-700">Alamat Email</label>
-                        <input type="email" name="email" id="email" value="{{ old('email', $user->email) }}"
-                            required
+                        <input type="email" name="email" id="email" value="{{ old('email', $user->email) }}" required
                             class="w-full border-gray-300 rounded-xl shadow-sm focus:border-pink-500 focus:ring-pink-500 px-4 py-3">
                         @error('email')
                             <p class="mt-1 text-xs text-red-500 font-bold">{{ $message }}</p>
@@ -55,7 +55,7 @@
                         <label for="phone" class="block text-sm font-bold text-gray-700">Nomor Telepon</label>
                         <input type="text" name="phone" id="phone" value="{{ old('phone', $user->phone) }}"
                             class="w-full border-gray-300 rounded-xl shadow-sm focus:border-pink-500 focus:ring-pink-500 px-4 py-3 {{ empty($user->phone) ? 'border-yellow-300 ring-2 ring-yellow-200 bg-yellow-50' : '' }}"
-                            placeholder="Contoh: 08123456789">
+                            placeholder="Contoh: 08123456789" maxlength="20">
                         @if (empty($user->phone))
                             <p class="mt-1 text-xs text-yellow-600 font-bold flex items-center">
                                 <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
@@ -130,3 +130,19 @@
         </div>
     </div>
 @endsection
+
+@push('scripts')
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Validation for Phone Input
+            $('input[name="phone"]').on('input', function () {
+                var phone = $(this).val();
+                if (/[^0-9]/.test(phone)) {
+                    alert('Isian nomor HP harus berupa angka');
+                    $(this).val(phone.replace(/[^0-9]/g, ''));
+                }
+            });
+        });
+    </script>
+@endpush

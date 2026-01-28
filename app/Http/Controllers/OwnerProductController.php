@@ -44,7 +44,7 @@ class OwnerProductController extends Controller
         $flowers = \App\Models\CustomElement::where('type', 'flower')->active()->get();
         $colors = \App\Models\CustomElement::where('type', 'color')->active()->get();
         $papers = \App\Models\CustomElement::where('type', 'paper')->active()->get();
-        
+
         return view('owner.products.create', compact('themes', 'sizes', 'flowers', 'colors', 'papers'));
     }
 
@@ -62,7 +62,7 @@ class OwnerProductController extends Controller
             'paper_type' => 'nullable|string',
             'stock_quantity' => 'required|integer|min:0',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,mp4,mov,ogg|max:20480',
         ]);
 
         // Pre-process flower_type and color arrays to strings
@@ -78,11 +78,11 @@ class OwnerProductController extends Controller
         $validated['is_active'] = true;
         $validated['stock_status'] = $validated['stock_quantity'] > 0 ? 'in_stock' : 'out_of_stock';
 
-        // Handle image upload
+        // Handle file upload (image or video)
         if ($request->hasFile('image')) {
-            $image = $request->file('image');
-            $filename = time() . '_' . $image->getClientOriginalName();
-            $image->move(public_path('products'), $filename);
+            $file = $request->file('image');
+            $filename = time() . '_' . $file->getClientOriginalName();
+            $file->move(public_path('products'), $filename);
             $validated['image_path'] = 'products/' . $filename;
         }
 
@@ -99,7 +99,7 @@ class OwnerProductController extends Controller
         $flowers = \App\Models\CustomElement::where('type', 'flower')->active()->get();
         $colors = \App\Models\CustomElement::where('type', 'color')->active()->get();
         $papers = \App\Models\CustomElement::where('type', 'paper')->active()->get();
-        
+
         return view('owner.products.edit', compact('product', 'themes', 'sizes', 'flowers', 'colors', 'papers'));
     }
 
@@ -117,11 +117,11 @@ class OwnerProductController extends Controller
             'paper_type' => 'nullable|string',
             'stock_quantity' => 'required|integer|min:0',
             'description' => 'nullable|string',
-            'image' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+            'image' => 'nullable|file|mimes:jpeg,png,jpg,mp4,mov,ogg|max:20480',
         ]);
 
         $validated['stock_status'] = $validated['stock_quantity'] > 0 ? 'in_stock' : 'out_of_stock';
-        
+
         // Pre-process flower_type and color arrays to strings
         if (isset($validated['flower_type']) && is_array($validated['flower_type'])) {
             $validated['flower_type'] = implode(', ', $validated['flower_type']);
